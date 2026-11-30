@@ -1,7 +1,7 @@
-import WebFS.FileSystem; // sys.FileSystem, or the asset-based stand-in (Android / web)
-import WebFS.File;
 #if sys
 package;
+import WebFS.FileSystem; // sys.FileSystem, or the asset-based stand-in (Android / web)
+import WebFS.File;
 import flixel.FlxG;
 import flixel.FlxSprite;
 import flixel.addons.transition.FlxTransitionSprite.GraphicTransTileDiamond;
