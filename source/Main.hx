@@ -13,7 +13,7 @@ class Main extends Sprite
 {
 	var gameWidth:Int = 1280; // Width of the game in pixels (might be less / more in actual pixels depending on your zoom).
 	var gameHeight:Int = 720; // Height of the game in pixels (might be less / more in actual pixels depending on your zoom).
-	var initialState:Class<FlxState> = #if ASSET_FS TitleState #else Cache #end; // The FlxState the game starts with (phones and browsers skip the PC cache screen)
+	var initialState:Class<FlxState> = #if html5 WebMods.WebBootState #elseif ASSET_FS TitleState #else Cache #end; // The FlxState the game starts with (phones and browsers skip the PC cache screen)
 	var zoom:Float = -1; // If -1, zoom is automatically calculated to fit the window dimensions.
 	var framerate:Int = 60; // How many frames per second the game should run at.
 	var skipSplash:Bool = true; // Whether to skip the flixel splash screen that appears in release mode.
@@ -66,15 +66,24 @@ class Main extends Sprite
 		}
 
 		#if !debug
-		initialState = #if ASSET_FS TitleState #else Cache #end;
+		initialState = #if html5 WebMods.WebBootState #elseif ASSET_FS TitleState #else Cache #end;
 		#end
 
 		ClientPrefs.loadDefaultKeys();
 		addChild(new FlxGame(gameWidth, gameHeight, initialState, zoom, framerate, framerate, skipSplash, startFullscreen));
 
-		#if mobile
+		#if (mobile || html5)
 		android.TouchKeys.init(); // touches on the on-screen buttons press real keys
 		android.TouchKeyboard.init(); // swipe in from the right edge for a keyboard
+		#end
+
+		#if html5
+		// web: the mouse cursor always stays visible (menus and songs hide it on PC otherwise)
+		FlxG.signals.postUpdate.add(function()
+		{
+			if (!FlxG.mouse.visible)
+				FlxG.mouse.visible = true;
+		});
 		#end
 
 		AdminUnlock.init(); // hidden admin panel: type the code, then the ADMIN button (top left) or F7

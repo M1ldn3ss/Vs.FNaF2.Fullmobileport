@@ -89,7 +89,7 @@ class FunkinLua {
 		set('scrollSpeed', PlayState.SONG.speed);
 		set('crochet', Conductor.crochet);
 		set('stepCrochet', Conductor.stepCrochet);
-		set('songLength', FlxG.sound.music.length);
+		set('songLength', FlxG.sound.music != null ? FlxG.sound.music.length : 0); // no music yet when a song starts from the admin list
 		set('songName', PlayState.SONG.song);
 		set('startedCountdown', false);
 

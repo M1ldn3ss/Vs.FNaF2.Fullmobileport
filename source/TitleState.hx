@@ -453,7 +453,7 @@ class TitleState extends MusicBeatState
 			FlxG.fullscreen = !FlxG.fullscreen;
 		}
 
-		var pressedEnter:Bool = FlxG.keys.justPressed.ENTER || controls.ACCEPT #if mobile || FlxG.mouse.justPressed #end;
+		var pressedEnter:Bool = FlxG.keys.justPressed.ENTER || controls.ACCEPT #if (mobile || html5) || FlxG.mouse.justPressed #end;
 
 		#if mobile
 		for (touch in FlxG.touches.list)

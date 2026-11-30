@@ -27,7 +27,7 @@ class MusicBeatState extends FlxUIState
 		return PlayerSettings.player1.controls;
 
 
-	#if mobile
+	#if (mobile || html5)
 	/** On-screen arrows + A/B (touches press real keys, see android/TouchKeys). */
 	var touchPad:android.flixel.FlxVirtualPad;
 	var touchPadChecked:Bool = false;
@@ -72,7 +72,7 @@ class MusicBeatState extends FlxUIState
 
 	override function update(elapsed:Float)
 	{
-		#if mobile
+		#if (mobile || html5)
 		autoTouchPad();
 		#end
 		//everyStep();

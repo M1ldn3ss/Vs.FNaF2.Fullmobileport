@@ -308,7 +308,7 @@ class PlayState extends MusicBeatState
 		FlxG.cameras.reset(camGame);
 		FlxG.cameras.add(camHUD);
 		FlxG.cameras.add(camOther);
-		#if mobile
+		#if (mobile || html5)
 		createTouchControls();
 		#end
 		grpNoteSplashes = new FlxTypedGroup<NoteSplash>();
@@ -1461,7 +1461,7 @@ class PlayState extends MusicBeatState
 	public var countdownSet:FlxSprite;
 	public var countdownGo:FlxSprite;
 
-	#if mobile
+	#if (mobile || html5)
 	/** Touch controls: four invisible note lanes (lit in the note colour when touched) and a pause button. */
 	var touchHitbox:android.flixel.FlxHitbox;
 	var touchPause:FlxSprite;
@@ -2093,7 +2093,7 @@ class PlayState extends MusicBeatState
 
 	override public function update(elapsed:Float)
 	{
-		#if mobile
+		#if (mobile || html5)
 		updateTouchControls();
 		#end
 		/*if (FlxG.keys.justPressed.NINE)
@@ -3113,7 +3113,7 @@ class PlayState extends MusicBeatState
 			vocals.pause();
 		}
 		openSubState(new AdminSongSubState());
-		#if mobile
+		#if (mobile || html5)
 		updateTouchControls(); // hide the note lanes so the panel gets the taps
 		#end
 	}

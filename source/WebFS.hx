@@ -31,7 +31,7 @@ class WebFiles
 {
 	static var files:Map<String, Bool> = null;
 	static var dirs:Map<String, Array<String>> = null;
-	static final LIBRARIES:Array<String> = ['', 'mods:', 'shared:', 'songs:', 'videos:'];
+	static final LIBRARIES:Array<String> = ['', 'modmenu:', 'modimg:', 'mods:', 'shared:', 'songs:', 'videos:'];
 
 	public static function norm(path:String):String
 	{
@@ -134,7 +134,12 @@ class WebFiles
 	public static function bitmap(path:String):BitmapData
 	{
 		var id = assetId(path, IMAGE);
+		#if html5
+		// browsers: pictures are downloaded before the song (WebMods) and kept in the cache
+		return id == null ? null : Assets.getBitmapData(id, true);
+		#else
 		return id == null ? null : Assets.getBitmapData(id, false);
+		#end
 	}
 
 	public static function loadBitmap(path:String):BitmapData

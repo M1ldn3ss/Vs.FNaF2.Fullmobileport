@@ -183,7 +183,7 @@ class DialogueBox extends FlxSpriteGroup
 			dialogueStarted = true;
 		}
 
-		if((PlayerSettings.player1.controls.ACCEPT #if mobile || FlxG.mouse.justPressed #end))
+		if((PlayerSettings.player1.controls.ACCEPT #if (mobile || html5) || FlxG.mouse.justPressed #end))
 		{
 			if (dialogueEnded)
 			{

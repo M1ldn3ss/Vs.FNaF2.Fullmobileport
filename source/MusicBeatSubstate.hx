@@ -14,7 +14,7 @@ class MusicBeatSubstate extends FlxSubState
 	}
 
 
-	#if mobile
+	#if (mobile || html5)
 	/** On-screen arrows + A/B (touches press real keys, see android/TouchKeys). */
 	var touchPad:android.flixel.FlxVirtualPad;
 	var touchPadChecked:Bool = false;
@@ -50,7 +50,7 @@ class MusicBeatSubstate extends FlxSubState
 
 	override function update(elapsed:Float)
 	{
-		#if mobile
+		#if (mobile || html5)
 		autoTouchPad();
 		#end
 		//everyStep();

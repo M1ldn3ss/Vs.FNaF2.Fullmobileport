@@ -65,7 +65,17 @@ class LoadingState extends MusicBeatState
 			{
 				callbacks = new MultiCallback(onLoad);
 				var introComplete = callbacks.add("introComplete");
-				if (PlayState.SONG != null) {
+				#if html5
+				// browsers: the song streams; download the pictures this song uses (WebMods)
+				if (PlayState.SONG != null)
+					for (id in WebMods.songImages())
+						if (!WebMods.isLoaded(id))
+						{
+							var got = callbacks.add('image:' + id);
+							WebMods.load(id, function() got());
+						}
+				#end
+				if (PlayState.SONG != null #if html5 && false #end) {
 					checkLoadSong(getSongPath());
 					if (PlayState.SONG.needsVoices)
 						checkLoadSong(getVocalPath());
@@ -164,7 +174,11 @@ class LoadingState extends MusicBeatState
 		#if NO_PRELOAD_ALL
 		var loaded:Bool = false;
 		if (PlayState.SONG != null) {
+			#if html5
+			loaded = isLibraryLoaded("shared") && isLibraryLoaded(directory) && WebMods.songImagesLoaded(); // web: songs stream
+			#else
 			loaded = isSoundLoaded(getSongPath()) && (!PlayState.SONG.needsVoices || isSoundLoaded(getVocalPath())) && isLibraryLoaded("shared") && isLibraryLoaded(directory);
+			#end
 		}
 		
 		if (!loaded)

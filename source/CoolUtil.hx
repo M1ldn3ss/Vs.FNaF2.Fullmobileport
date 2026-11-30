@@ -114,6 +114,7 @@ class CoolUtil
 
 	//uhhhh does this even work at all? i'm starting to doubt
 	public static function precacheSound(sound:String, ?library:String = null):Void {
+		if (!Std.isOfType(Paths.sound(sound, library), String)) return; // mod sounds are already loaded sounds (browsers crashed on them)
 		if(!Assets.cache.hasSound(Paths.sound(sound, library))) {
 			FlxG.sound.cache(Paths.sound(sound, library));
 		}

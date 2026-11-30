@@ -42,17 +42,18 @@
 	<set name="BUILD_DIR" value="export/32bit" if="32bits" />
 
 	<classpath name="source" />
+	<classpath name="source-web" if="html5" />
 
 	<assets path="assets/preload" rename="assets" exclude="*.ogg" if="web"/>
 	<assets path="assets/preload" rename="assets" exclude="*.mp3"  unless="web"/>
 	
 	<!-- PSYCH ENGINE CUSTOMIZATION -->
-	<define name="MODS_ALLOWED" if="desktop || android" />
-	<define name="LUA_ALLOWED" if="desktop || android" />
+	<define name="MODS_ALLOWED" if="desktop || android || html5" />
+	<define name="LUA_ALLOWED" if="desktop || android || html5" /> <!-- web: Lua runs on Fengari (source-web/llua) -->
 	<!-- Android: the mod's files are read from inside the APK (source/WebFS.hx), nothing is copied to the phone -->
-	<define name="ASSET_FS" if="android" />
+	<define name="ASSET_FS" if="android || html5" />
 	<define name="ACHIEVEMENTS_ALLOWED" />
-	<define name="VIDEOS_ALLOWED" if="web || windows" unless="32bits"/>
+	<define name="VIDEOS_ALLOWED" if="windows" unless="32bits"/>
 	<define name="PSYCH_WATERMARKS"/> <!-- DELETE THIS TO REMOVE WATERMARKS ON TITLE SCREEN -->
 
 	<!-- DONT ENABLE THIS -->
@@ -101,7 +102,22 @@
 	<assets path="assets/week6"         library="week6"         exclude="*.ogg" if="web"/>
 	<assets path="assets/week6"         library="week6"         exclude="*.mp3" unless="web"/>
 	
-	<assets path='example_mods' rename='mods' embed='false' if="MODS_ALLOWED" unless="android"/>
+	<assets path='example_mods' rename='mods' embed='false' if="MODS_ALLOWED" unless="android || html5"/>
+	<!-- web: the mod's text (charts, scripts, sheets' xml) loads at the start; menu pictures too ("modmenu");
+	     song pictures are downloaded per song ("modimg", see source/WebMods.hx); songs and sounds stream ("modaudio") -->
+	<assets path="example_mods" rename="mods" include="*.json|*.lua|*.txt|*.xml|*.frag|*.vert" type="text" if="html5"/>
+	<library name="modmenu" preload="true" if="html5"/>
+	<assets path="example_mods/images/menucharacters" rename="mods/images/menucharacters" library="modmenu" include="*.png" if="html5"/>
+	<assets path="example_mods/images/menubackgrounds" rename="mods/images/menubackgrounds" library="modmenu" include="*.png" if="html5"/>
+	<assets path="example_mods/images/storymenu" rename="mods/images/storymenu" library="modmenu" include="*.png" if="html5"/>
+	<assets path="example_mods/images/icons" rename="mods/images/icons" library="modmenu" include="*.png" if="html5"/>
+	<assets path="example_mods/images/dialogue" rename="mods/images/dialogue" library="modmenu" include="*.png" if="html5"/>
+	<library name="modimg" preload="false" if="html5"/>
+	<assets path="example_mods/images" rename="mods/images" library="modimg" include="*.png" if="html5"/>
+	<library name="modaudio" preload="false" if="html5"/>
+	<assets path="example_mods/songs" rename="mods/songs" library="modaudio" include="*.mp3" if="html5"/>
+	<assets path="example_mods/music" rename="mods/music" library="modaudio" include="*.mp3" if="html5"/>
+	<assets path="example_mods/sounds" rename="mods/sounds" library="modaudio" include="*.mp3" if="html5"/>
 	<assets path='example_mods' rename='mods' exclude="*.mp3|*.mp4|*.webm" if="android"/> <!-- videos are skipped on phones -->
 	<assets path='art/readme.txt' rename='do NOT readme.txt' />
 	<!-- <template path='mods' /> -->
@@ -113,7 +129,7 @@
 		THEN UHHH I USED THE NAME OF THE FONT WITH SETFORMAT() ON THE TEXT!!!
 		NOT USING A DIRECT THING TO THE ASSET!!!
 	-->
-	<assets path="assets/android" if="mobile"/> <!-- touch pad pictures -->
+	<assets path="assets/android" if="mobile || html5"/> <!-- touch pad pictures -->
 	<assets path="assets/fonts" embed='true'/>
 	<!-- _______________________________ Libraries ______________________________ -->
 
@@ -126,7 +142,7 @@
 
 	<!--In case you want to use the ui package-->
 	<haxelib name="flixel-ui" />
-	<haxelib name="linc_luajit" if="LUA_ALLOWED"/>
+	<haxelib name="linc_luajit" if="LUA_ALLOWED" unless="html5"/>
 	<haxelib name="faxe" if='switch'/>
 	<!--<haxelib name="polymod"/> -->
 	<haxelib name="discord_rpc" if="desktop"/>
