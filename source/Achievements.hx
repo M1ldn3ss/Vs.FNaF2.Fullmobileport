@@ -33,7 +33,7 @@ class Achievements {
 	public static var henchmenDeath:Int = 0;
 	public static function unlockAchievement(name:String):Void {
 		FlxG.log.add('Completed achievement "' + name +'"');
-		achievementsMap.set(name, true);
+		achievementsMap.set(name, true); shareWithSite();
 		FlxG.sound.play(Paths.sound('confirmMenu'), 0.7);
 	}
 
@@ -51,6 +51,23 @@ class Achievements {
 			}
 		}
 		return -1;
+	}
+
+		/**
+	 * Web version only: copies which achievements are unlocked into the browser's storage under
+	 * "fnaf2-achievements", so the FNF Ports site (same address) can show them.
+	 * Saved as JSON: {"unlocked":[tags], "updated":time}.
+	 */
+	public static function shareWithSite():Void
+	{
+		#if html5
+		try
+		{
+			var unlocked:Array<String> = [for (k in achievementsMap.keys()) if (achievementsMap.get(k)) k];
+			js.Browser.window.localStorage.setItem('fnaf2-achievements', haxe.Json.stringify({unlocked: unlocked, updated: Date.now().getTime()}));
+		}
+		catch (e:Dynamic) {}
+		#end
 	}
 
 	public static function loadAchievements():Void {
@@ -83,6 +100,7 @@ class Achievements {
 		// buffoon
 
 		// EDIT 2: Uhh this is weird, this message was written for MInd Games, so it doesn't apply logically for Psych Engine LOL
+		shareWithSite();
 	}
 }
 
