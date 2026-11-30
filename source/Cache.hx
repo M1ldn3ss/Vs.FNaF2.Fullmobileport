@@ -1,4 +1,4 @@
-#if sys
+#if (sys && !ASSET_FS)
 package;
 import WebFS.FileSystem; // sys.FileSystem, or the asset-based stand-in (Android / web)
 import WebFS.File;

@@ -1,5 +1,6 @@
 package;
 
+#if desktop
 import Sys.sleep;
 import discord_rpc.DiscordRpc;
 
@@ -98,3 +99,20 @@ class DiscordClient
 	}
 	#end
 }
+#else
+#if LUA_ALLOWED
+import llua.State;
+#end
+
+/** Phones and browsers have no Discord: the same calls, doing nothing. */
+class DiscordClient
+{
+	public static var isInitialized:Bool = false;
+	public static function shutdown() {}
+	public static function initialize() {}
+	public static function changePresence(details:String, state:Null<String>, ?smallImageKey:String, ?hasStartTimestamp:Bool, ?endTimestamp:Float) {}
+	#if LUA_ALLOWED
+	public static function addLuaCallbacks(lua:State) {}
+	#end
+}
+#end

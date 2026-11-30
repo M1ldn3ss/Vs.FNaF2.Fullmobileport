@@ -205,7 +205,7 @@ class FlxVirtualPad extends FlxSpriteGroup
 		button.immovable = true;
 		button.scrollFactor.set();
 		button.color = Color;
-		button.alpha = AndroidControls.getOpacity(false);
+		button.alpha = 0.75;
 		var keyCode:Int = switch (Graphic)
 		{
 			case 'up': android.TouchKeys.KEY_UP;
