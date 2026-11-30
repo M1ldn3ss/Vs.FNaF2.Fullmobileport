@@ -1,4 +1,6 @@
 package;
+import WebFS.FileSystem; // sys.FileSystem, or the asset-based stand-in (Android / web)
+import WebFS.File;
 
 #if desktop
 import Discord.DiscordClient;
@@ -13,8 +15,6 @@ import flixel.text.FlxText;
 import flixel.util.FlxColor;
 import flixel.tweens.FlxTween;
 #if MODS_ALLOWED
-import sys.FileSystem;
-import sys.io.File;
 #end
 import lime.utils.Assets;
 

@@ -1,4 +1,6 @@
 package editors;
+import WebFS.FileSystem; // sys.FileSystem, or the asset-based stand-in (Android / web)
+import WebFS.File;
 
 #if desktop
 import Discord.DiscordClient;
@@ -46,8 +48,6 @@ import haxe.io.Bytes;
 import flash.geom.Rectangle;
 import flixel.util.FlxSort;
 #if MODS_ALLOWED
-import sys.io.File;
-import sys.FileSystem;
 import flash.media.Sound;
 #end
 

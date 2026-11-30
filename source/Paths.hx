@@ -1,4 +1,6 @@
 package;
+import WebFS.FileSystem; // sys.FileSystem, or the asset-based stand-in (Android / web)
+import WebFS.File;
 
 import flixel.FlxG;
 import flixel.graphics.frames.FlxAtlasFrames;
@@ -7,8 +9,6 @@ import openfl.utils.Assets as OpenFlAssets;
 import lime.utils.Assets;
 import flixel.FlxSprite;
 #if MODS_ALLOWED
-import sys.io.File;
-import sys.FileSystem;
 import flixel.graphics.FlxGraphic;
 import openfl.display.BitmapData;
 #end
@@ -150,7 +150,7 @@ class Paths
 		var file:String = modsSounds(key);
 		if(FileSystem.exists(file)) {
 			if(!customSoundsLoaded.exists(file)) {
-				customSoundsLoaded.set(file, Sound.fromFile(file));
+				customSoundsLoaded.set(file, WebFS.WebFiles.loadSound(file));
 			}
 			return customSoundsLoaded.get(file);
 		}
@@ -169,7 +169,7 @@ class Paths
 		var file:String = modsMusic(key);
 		if(FileSystem.exists(file)) {
 			if(!customSoundsLoaded.exists(file)) {
-				customSoundsLoaded.set(file, Sound.fromFile(file));
+				customSoundsLoaded.set(file, WebFS.WebFiles.loadSound(file));
 			}
 			return customSoundsLoaded.get(file);
 		}
@@ -204,7 +204,7 @@ class Paths
 	{
 		if(FileSystem.exists(file)) {
 			if(!customSoundsLoaded.exists(file)) {
-				customSoundsLoaded.set(file, Sound.fromFile(file));
+				customSoundsLoaded.set(file, WebFS.WebFiles.loadSound(file));
 			}
 			return customSoundsLoaded.get(file);
 		}
@@ -223,7 +223,7 @@ class Paths
 		//so i made it test if one exists in the mod folder or the mod directories.
 		var pathshit = modsImages(key)
 		if (FileSystem.exists(path)){
-			imageToReturn = BitmapData.fromFile(path);
+			imageToReturn = WebFS.WebFiles.loadBitmap(path);
 		}
 		*/
 		if(imageToReturn != null) return imageToReturn;
@@ -322,7 +322,7 @@ class Paths
 	static public function addCustomGraphic(key:String):FlxGraphic {
 		if(FileSystem.exists(modsImages(key))) {
 			if(!customImagesLoaded.exists(key)) {
-				var newBitmap:BitmapData = BitmapData.fromFile(modsImages(key));
+				var newBitmap:BitmapData = WebFS.WebFiles.loadBitmap(modsImages(key));
 				var newGraphic:FlxGraphic = FlxGraphic.fromBitmapData(newBitmap, false, key);
 				newGraphic.persist = true;
 				FlxG.bitmap.addGraphic(newGraphic);
@@ -389,7 +389,7 @@ class Paths
 		if(FileSystem.exists(modsFolder)) {
 			for (folder in FileSystem.readDirectory(modsFolder)) {
 				var path = haxe.io.Path.join([modsFolder, folder]);
-				if (sys.FileSystem.isDirectory(path) && !Paths.ignoreModFolders.contains(folder) && !list.contains(folder)) {
+				if (FileSystem.isDirectory(path) && !Paths.ignoreModFolders.contains(folder) && !list.contains(folder)) {
 					list.push(folder);
 				}
 			}

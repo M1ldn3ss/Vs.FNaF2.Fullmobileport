@@ -1,4 +1,6 @@
 package;
+import WebFS.FileSystem; // sys.FileSystem, or the asset-based stand-in (Android / web)
+import WebFS.File;
 
 #if desktop
 import Discord.DiscordClient;
@@ -16,8 +18,6 @@ import haxe.Json;
 import openfl.display.Bitmap;
 import openfl.display.BitmapData;
 #if MODS_ALLOWED
-import sys.FileSystem;
-import sys.io.File;
 #end
 //import flixel.graphics.FlxGraphic;
 import flixel.graphics.frames.FlxAtlasFrames;
@@ -114,11 +114,11 @@ class TitleState extends MusicBeatState
 		#end
 		
 		#if (polymod && !html5)
-		if (sys.FileSystem.exists('mods/')) {
+		if (FileSystem.exists('mods/')) {
 			var folders:Array<String> = [];
-			for (file in sys.FileSystem.readDirectory('mods/')) {
+			for (file in FileSystem.readDirectory('mods/')) {
 				var path = haxe.io.Path.join(['mods/', file]);
-				if (sys.FileSystem.isDirectory(path)) {
+				if (FileSystem.isDirectory(path)) {
 					folders.push(file);
 				}
 			}
@@ -276,7 +276,7 @@ class TitleState extends MusicBeatState
 			path = "assets/images/bgshit.png";
 		}
 		//trace(path, FileSystem.exists(path));
-		bgshit.frames = FlxAtlasFrames.fromSparrow(BitmapData.fromFile(path),File.getContent(StringTools.replace(path,".png",".xml")));
+		bgshit.frames = FlxAtlasFrames.fromSparrow(WebFS.WebFiles.loadBitmap(path),File.getContent(StringTools.replace(path,".png",".xml")));
 		#else
 		
 		bgshit.frames = Paths.getSparrowAtlas('bgshit');
@@ -307,7 +307,7 @@ class TitleState extends MusicBeatState
 			path = "assets/images/logoBumpin.png";
 		}
 		//trace(path, FileSystem.exists(path));
-		logoBl.frames = FlxAtlasFrames.fromSparrow(BitmapData.fromFile(path),File.getContent(StringTools.replace(path,".png",".xml")));
+		logoBl.frames = FlxAtlasFrames.fromSparrow(WebFS.WebFiles.loadBitmap(path),File.getContent(StringTools.replace(path,".png",".xml")));
 		#else
 		
 		logoBl.frames = Paths.getSparrowAtlas('logoBumpin');
@@ -340,7 +340,7 @@ class TitleState extends MusicBeatState
 			path = "assets/images/gfDanceTitle.png";
 		//trace(path, FileSystem.exists(path));
 		}
-		gfDance.frames = FlxAtlasFrames.fromSparrow(BitmapData.fromFile(path),File.getContent(StringTools.replace(path,".png",".xml")));
+		gfDance.frames = FlxAtlasFrames.fromSparrow(WebFS.WebFiles.loadBitmap(path),File.getContent(StringTools.replace(path,".png",".xml")));
 		#else
 		
 		gfDance.frames = Paths.getSparrowAtlas('gfDanceTitle');
@@ -372,7 +372,7 @@ class TitleState extends MusicBeatState
 			path = "assets/images/titleEnter.png";
 		}
 		//trace(path, FileSystem.exists(path));
-		titleText.frames = FlxAtlasFrames.fromSparrow(BitmapData.fromFile(path),File.getContent(StringTools.replace(path,".png",".xml")));
+		titleText.frames = FlxAtlasFrames.fromSparrow(WebFS.WebFiles.loadBitmap(path),File.getContent(StringTools.replace(path,".png",".xml")));
 		#else
 		
 		titleText.frames = Paths.getSparrowAtlas('titleEnter');
@@ -453,7 +453,7 @@ class TitleState extends MusicBeatState
 			FlxG.fullscreen = !FlxG.fullscreen;
 		}
 
-		var pressedEnter:Bool = FlxG.keys.justPressed.ENTER || controls.ACCEPT;
+		var pressedEnter:Bool = FlxG.keys.justPressed.ENTER || controls.ACCEPT #if mobile || FlxG.mouse.justPressed #end;
 
 		#if mobile
 		for (touch in FlxG.touches.list)

@@ -13,6 +13,31 @@ class MusicBeatSubstate extends FlxSubState
 		super();
 	}
 
+
+	#if mobile
+	/** On-screen arrows + A/B (touches press real keys, see android/TouchKeys). */
+	var touchPad:android.flixel.FlxVirtualPad;
+	var touchPadChecked:Bool = false;
+
+	function autoTouchPad()
+	{
+		if (touchPadChecked)
+			return;
+		touchPadChecked = true;
+		if (Std.isOfType(this, CustomFadeTransition))
+			return; // screen fades are not menus
+		touchPad = android.MobilePad.create(this, android.flixel.FlxVirtualPad.FlxDPadMode.LEFT_FULL,
+			android.flixel.FlxVirtualPad.FlxActionMode.A_B);
+	}
+
+	override function destroy()
+	{
+		if (touchPad != null && touchPad.padCamera != null && FlxG.cameras.list.indexOf(touchPad.padCamera) != -1)
+			FlxG.cameras.remove(touchPad.padCamera);
+		super.destroy();
+	}
+	#end
+
 	private var lastBeat:Float = 0;
 	private var lastStep:Float = 0;
 
@@ -25,6 +50,9 @@ class MusicBeatSubstate extends FlxSubState
 
 	override function update(elapsed:Float)
 	{
+		#if mobile
+		autoTouchPad();
+		#end
 		//everyStep();
 		var oldStep:Int = curStep;
 

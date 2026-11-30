@@ -1,4 +1,6 @@
 package;
+import WebFS.FileSystem; // sys.FileSystem, or the asset-based stand-in (Android / web)
+import WebFS.File;
 
 import Section.SwagSection;
 import haxe.Json;
@@ -6,8 +8,6 @@ import haxe.format.JsonParser;
 import lime.utils.Assets;
 
 #if sys
-import sys.io.File;
-import sys.FileSystem;
 #end
 
 using StringTools;

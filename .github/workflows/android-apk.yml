@@ -1,0 +1,206 @@
+name: Build Android APK
+
+on:
+  push:
+    branches: [ main ]
+  workflow_dispatch:
+    inputs:
+      final:
+        description: 'Build the FINAL release (no debug, ARM 32+64 bit) instead of a debug test build.'
+        type: boolean
+        default: false
+
+permissions:
+  contents: write
+
+jobs:
+  buildAndroid:
+    name: Build Android APK
+    runs-on: ubuntu-22.04
+    timeout-minutes: 120
+    steps:
+      - name: Checkout
+        uses: actions/checkout@v4
+
+      - name: Unpack the mod's files (too big for GitHub, stored as extractme.7z.001-017)
+        run: |
+          sudo apt-get update -qq && sudo apt-get install -y -qq p7zip-full
+          7z x -y -bso0 -bsp0 extractme.7z.001
+          rm -f extractme.7z.*
+          du -sh example_mods; du -sh example_mods/* | sort -h | tail -5
+
+      - name: Shrink giant images (phone memory; the game draws them back at full size)
+        run: |
+          pip install --quiet pillow
+          python3 - <<'PY'
+          import os
+          from PIL import Image
+          Image.MAX_IMAGE_PIXELS = None
+          listed = []; saved = 0
+          for top in ('assets', 'example_mods'):
+              for root, _, files in os.walk(top):
+                  for f in files:
+                      if not f.lower().endswith('.png'):
+                          continue
+                      path = os.path.join(root, f)
+                      rel = path.replace(os.sep, '/')
+                      if '/android/' in rel or 'NOTE_assets' in f or 'noteSplashes' in f:
+                          continue
+                      with Image.open(path) as im:
+                          w, h = im.size
+                          is_sheet = os.path.exists(path[:-4] + '.xml') or os.path.exists(path[:-4] + '.txt')
+                          if max(w, h) > 8192: factor = 4
+                          elif is_sheet and max(w, h) > 4096: factor = 3
+                          elif is_sheet and max(w, h) > 2048: factor = 2
+                          elif not is_sheet and max(w, h) > 4096: factor = 2
+                          else: continue
+                          size = ((w + factor - 1) // factor, (h + factor - 1) // factor)
+                          small = im.convert('RGBA').convert('RGBa').resize(size, Image.BOX).convert('RGBA')
+                          r, g, b, a = small.split()
+                          small = Image.merge('RGBA', (r, g, b, a.point(lambda v: 0 if v < 6 else v)))
+                      small.save(path, optimize=True)
+                      saved += w * h * 4 - size[0] * size[1] * 4
+                      if rel.startswith('assets/preload/'):
+                          rel = 'assets/' + rel[len('assets/preload/'):]
+                      elif rel.startswith('example_mods/'):
+                          rel = 'mods/' + rel[len('example_mods/'):]
+                      listed.append('%s %d' % (rel, factor))
+          os.makedirs('assets/preload/data', exist_ok=True)
+          open('assets/preload/data/web-half-size.txt', 'w').write('\n'.join(sorted(listed)) + '\n')
+          print('::notice::Smaller images: %d, about %.1f GB less memory' % (len(listed), saved / 1e9))
+          PY
+          du -sh example_mods
+
+      - name: List the mod's files (the game reads them from inside the APK; see source/WebFS.hx)
+        run: |
+          python3 - <<'PY'
+          import os
+          out = []
+          def add(top, prefix):
+              for root, _, files in os.walk(top):
+                  for f in files:
+                      if f.endswith(('.mp3', '.mp4', '.webm')):
+                          continue
+                      rel = os.path.join(root, f).replace(os.sep, '/')[len(top):].lstrip('/')
+                      out.append(prefix + rel)
+          add('assets/preload', 'assets/')
+          add('example_mods', 'mods/')
+          out.append('assets/data/web-files.txt')
+          open('assets/preload/data/web-files.txt', 'w').write('\n'.join(sorted(set(out))) + '\n')
+          print('::notice::%d files listed' % len(out))
+          PY
+
+      - name: Make room on the build machine
+        run: |
+          sudo rm -rf /usr/share/dotnet /usr/local/lib/android/sdk/ndk /opt/ghc /opt/hostedtoolcache/CodeQL /usr/local/share/boost || true
+          df -h .
+
+      - name: Install system packages
+        run: sudo apt-get update -qq && (sudo apt-get install -y -qq libncurses5 || true)
+
+      # Done before switching to Java 11: the runner's sdkmanager needs its default Java 17
+      - name: Install Android SDK parts
+        run: |
+          SDKMANAGER="$ANDROID_HOME/cmdline-tools/latest/bin/sdkmanager"
+          yes | "$SDKMANAGER" --licenses > /dev/null || true
+          "$SDKMANAGER" "platforms;android-29" "build-tools;30.0.3" > /dev/null
+          ls "$ANDROID_HOME/build-tools" "$ANDROID_HOME/platforms"
+
+      - name: Setup Android NDK
+        uses: nttld/setup-ndk@v1
+        id: setup-ndk
+        with:
+          ndk-version: r15c
+
+      - name: Setup Java JDK
+        uses: actions/setup-java@v4
+        with:
+          distribution: 'temurin'
+          java-version: '11'
+
+      - name: Setup Haxe
+        uses: krdlab/setup-haxe@v1
+        with:
+          haxe-version: 4.2.5
+
+      - name: Restore cache
+        uses: actions/cache@v4
+        with:
+          path: |
+            ~/haxelib
+            ~/.gradle
+            .hxcpp_cache
+          key: android-build-${{ github.run_id }}
+          restore-keys: android-build-
+
+      - name: Install Haxe libraries
+        run: |
+          haxelib setup ~/haxelib
+          haxelib install hxcpp 4.2.1 --quiet --always
+          haxelib install lime 7.9.0 --quiet --always
+          haxelib install openfl 9.1.0 --quiet --always
+          haxelib install flixel 4.11.0 --quiet --always
+          haxelib install flixel-addons 2.11.0 --quiet --always
+          haxelib install flixel-ui 2.4.0 --quiet --always
+          haxelib install hscript 2.4.0 --quiet --always
+          if [ ! -d ~/haxelib/linc_luajit ]; then haxelib git linc_luajit https://github.com/superpowers04/linc_luajit.git --quiet --always; fi
+          if [ ! -d ~/haxelib/extension-androidtools ]; then haxelib git extension-androidtools https://github.com/bigcoqui/extension-androidtools.git --quiet --always; fi
+          # installing the libraries above can pull newer versions, so pin them back
+          haxelib set hxcpp 4.2.1 --always
+          haxelib set lime 7.9.0 --always
+          haxelib set openfl 9.1.0 --always
+          haxelib set flixel 4.11.0 --always
+          haxelib set flixel-addons 2.11.0 --always
+          haxelib set flixel-ui 2.4.0 --always
+          haxelib set hscript 2.4.0 --always
+          haxelib list
+
+      - name: Setup Lime for Android
+        run: |
+          haxelib run lime config ANDROID_SDK $ANDROID_HOME
+          haxelib run lime config ANDROID_NDK_ROOT $ANDROID_NDK_HOME
+          haxelib run lime config JAVA_HOME $JAVA_HOME
+          haxelib run lime config ANDROID_SETUP true
+          # JCenter is shut down; Lime 7.9's Gradle templates still point at it
+          grep -rl "jcenter()" ~/haxelib --include=*.gradle | xargs -r sed -i 's/jcenter()/mavenCentral()/g'
+        env:
+          ANDROID_NDK_HOME: ${{ steps.setup-ndk.outputs.ndk-path }}
+
+      - name: Decide build type
+        run: |
+          if [[ "${{ github.event.head_commit.message }}" == *"[final]"* || "${{ github.event.inputs.final }}" == "true" ]]; then
+            echo "FINAL=1" >> "$GITHUB_ENV"
+          else
+            echo "FINAL=0" >> "$GITHUB_ENV"
+          fi
+
+      - name: Compile
+        env:
+          HXCPP_COMPILE_CACHE: ${{ github.workspace }}/.hxcpp_cache
+        run: |
+          set +e
+          if [ "$FINAL" = "1" ]; then
+            ARCHS="-armv7 -arm64"
+            FLAGS="-D NO_PRECOMPILED_HEADERS"
+          else
+            ARCHS="-arm64"
+            FLAGS="-debug -D NO_PRECOMPILED_HEADERS -D HXCPP_CHECK_POINTER -D FLX_NO_DEBUG"
+          fi
+          echo "Building for: $ARCHS with: $FLAGS"
+          haxelib run lime build android $ARCHS $FLAGS 2>&1 | tee build.log
+          code=${PIPESTATUS[0]}
+          if [ $code -ne 0 ]; then
+            ERRS=$(grep -n -E "error:|Error:|undefined reference|ld: |\*\*\*|FAILED|Exception|cannot find|No such file|what went wrong" build.log | grep -v -i "warning" | head -12 | cut -c1-300 | tr '\n' '|')
+            TAILS=$(tail -n 15 build.log | cut -c1-250 | tr '\n' '|')
+            echo "::error::ERRORS ${ERRS} TAIL ${TAILS}"
+          fi
+          df -h .
+          exit $code
+
+      - name: Upload APK
+        uses: actions/upload-artifact@v4
+        with:
+          name: VsFNaF2-Android
+          path: export/*/android/bin/app/build/outputs/apk/**/*.apk
+          if-no-files-found: error
+          compression-level: 0

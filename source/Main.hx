@@ -72,6 +72,13 @@ class Main extends Sprite
 		ClientPrefs.loadDefaultKeys();
 		addChild(new FlxGame(gameWidth, gameHeight, initialState, zoom, framerate, framerate, skipSplash, startFullscreen));
 
+		#if mobile
+		android.TouchKeys.init(); // touches on the on-screen buttons press real keys
+		android.TouchKeyboard.init(); // swipe in from the right edge for a keyboard
+		#end
+
+		AdminUnlock.init(); // hidden admin panel: type the code, then the ADMIN button (top left) or F7
+
 		#if !mobile
 		fpsVar = new FPS(10, 3, 0xFFFFFF);
 		addChild(fpsVar);

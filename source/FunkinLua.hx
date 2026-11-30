@@ -1,3 +1,5 @@
+import WebFS.FileSystem; // sys.FileSystem, or the asset-based stand-in (Android / web)
+import WebFS.File;
 #if LUA_ALLOWED
 import llua.Lua;
 import llua.LuaL;
@@ -25,8 +27,6 @@ import openfl.utils.Assets;
 import flixel.math.FlxMath;
 import flixel.addons.transition.FlxTransitionableState;
 #if sys
-import sys.FileSystem;
-import sys.io.File;
 #end
 import Type.ValueType;
 import Controls;
@@ -59,7 +59,7 @@ class FunkinLua {
 		//trace('Lua version: ' + Lua.version());
 		//trace("LuaJIT version: " + Lua.versionJIT());
 
-		var result:Dynamic = LuaL.dofile(lua, script);
+		var result:Dynamic = #if (ASSET_FS && !html5) LuaL.dostring(lua, File.getContent(script)) #else LuaL.dofile(lua, script) #end;
 		var resultStr:String = Lua.tostring(lua, result);
 		if(resultStr != null && result != 0) {
 			lime.app.Application.current.window.alert(resultStr, 'Error on .LUA script!');

@@ -1,4 +1,6 @@
 package;
+import WebFS.FileSystem; // sys.FileSystem, or the asset-based stand-in (Android / web)
+import WebFS.File;
 
 #if desktop
 import Discord.DiscordClient;
@@ -17,15 +19,12 @@ import flixel.tweens.FlxTween;
 import lime.utils.Assets;
 import flixel.system.FlxSound;
 import openfl.utils.Assets as OpenFlAssets;
-import sys.io.File;
-import sys.FileSystem;
 import haxe.Json;
 import haxe.format.JsonParser;
 import openfl.display.BitmapData;
 import flash.geom.Rectangle;
 import flixel.ui.FlxButton;
 import flixel.FlxBasic;
-import sys.io.File;
 /*import haxe.zip.Reader;
 import haxe.zip.Entry;
 import haxe.zip.Uncompress;
@@ -308,7 +307,7 @@ class ModsMenuState extends MusicBeatState
 			var iconToUse:String = Paths.mods(values[0] + '/pack.png');
 			if(FileSystem.exists(iconToUse))
 			{
-				loadedIcon = BitmapData.fromFile(iconToUse);
+				loadedIcon = WebFS.WebFiles.loadBitmap(iconToUse);
 			}
 
 			newMod.icon = new AttachedSprite();

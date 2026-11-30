@@ -1,10 +1,10 @@
 package;
+import WebFS.FileSystem; // sys.FileSystem, or the asset-based stand-in (Android / web)
+import WebFS.File;
 
 import flixel.FlxSprite;
 import flixel.graphics.frames.FlxAtlasFrames;
 #if MODS_ALLOWED
-import sys.io.File;
-import sys.FileSystem;
 #end
 import openfl.utils.Assets;
 import haxe.Json;

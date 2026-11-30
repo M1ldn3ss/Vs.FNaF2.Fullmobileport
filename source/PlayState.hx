@@ -1,4 +1,6 @@
 package;
+import WebFS.FileSystem; // sys.FileSystem, or the asset-based stand-in (Android / web)
+import WebFS.File;
 
 #if desktop
 import Discord.DiscordClient;
@@ -53,7 +55,6 @@ import FunkinLua;
 import DialogueBoxPsych;
 
 #if sys
-import sys.FileSystem;
 #end
 
 using StringTools;
@@ -307,6 +308,9 @@ class PlayState extends MusicBeatState
 		FlxG.cameras.reset(camGame);
 		FlxG.cameras.add(camHUD);
 		FlxG.cameras.add(camOther);
+		#if mobile
+		createTouchControls();
+		#end
 		grpNoteSplashes = new FlxTypedGroup<NoteSplash>();
 
 		FlxCamera.defaultCameras = [camGame];
@@ -1457,6 +1461,53 @@ class PlayState extends MusicBeatState
 	public var countdownSet:FlxSprite;
 	public var countdownGo:FlxSprite;
 
+	#if mobile
+	/** Touch controls: four invisible note lanes (lit in the note colour when touched) and a pause button. */
+	var touchHitbox:android.flixel.FlxHitbox;
+	var touchPause:FlxSprite;
+
+	function createTouchControls()
+	{
+		var cam = new FlxCamera();
+		cam.bgColor.alpha = 0;
+		FlxG.cameras.add(cam, false);
+
+		touchHitbox = new android.flixel.FlxHitbox();
+		touchHitbox.cameras = [cam];
+		touchHitbox.visible = false;
+		add(touchHitbox);
+
+		// pause: two white bars with a dark outline, top right corner (presses ESCAPE)
+		touchPause = new FlxSprite(FlxG.width - 105, 10);
+		touchPause.makeGraphic(95, 95, 0x00000000, true);
+		touchPause.pixels.fillRect(new openfl.geom.Rectangle(20, 14, 23, 67), 0xFF333333);
+		touchPause.pixels.fillRect(new openfl.geom.Rectangle(52, 14, 23, 67), 0xFF333333);
+		touchPause.pixels.fillRect(new openfl.geom.Rectangle(24, 18, 15, 59), 0xFFFFFFFF);
+		touchPause.pixels.fillRect(new openfl.geom.Rectangle(56, 18, 15, 59), 0xFFFFFFFF);
+		touchPause.dirty = true;
+		touchPause.scrollFactor.set();
+		touchPause.cameras = [cam];
+		touchPause.visible = false;
+		add(touchPause);
+		android.TouchKeys.register(touchPause, android.TouchKeys.KEY_ESCAPE);
+	}
+
+	/** Lanes only while a song is really being played (menus and dialogue need taps elsewhere). */
+	function updateTouchControls()
+	{
+		if (touchHitbox == null)
+			return;
+		var show = startedCountdown && !paused && !endingSong && !inCutscene && persistentUpdate;
+		if (touchHitbox.visible != show)
+		{
+			touchHitbox.visible = show;
+			touchPause.visible = show;
+			if (!show)
+				android.TouchKeys.releaseAll();
+		}
+	}
+	#end
+
 	public function startCountdown():Void
 	{
 		if(startedCountdown) {
@@ -2042,6 +2093,9 @@ class PlayState extends MusicBeatState
 
 	override public function update(elapsed:Float)
 	{
+		#if mobile
+		updateTouchControls();
+		#end
 		/*if (FlxG.keys.justPressed.NINE)
 		{
 			iconP1.swapOldIcon();
@@ -2185,6 +2239,19 @@ class PlayState extends MusicBeatState
 		if(botplayTxt.visible) {
 			botplaySine += 180 * elapsed;
 			botplayTxt.alpha = 1 - Math.sin((Math.PI * botplaySine) / 180);
+		}
+
+		// admin panel (ADMIN button / F7, see AdminUnlock)
+		if (adminSkipRequested && !paused && !endingSong)
+		{
+			adminSkipRequested = false;
+			adminSkip();
+		}
+		if (adminOpenRequested)
+		{
+			adminOpenRequested = false;
+			if (startedCountdown && canPause && !paused && !endingSong && !inCutscene)
+				adminOpen();
 		}
 
 		if (controls.PAUSE && startedCountdown && canPause)
@@ -3029,6 +3096,76 @@ class PlayState extends MusicBeatState
 	function snapCamFollowToPos(x:Float, y:Float) {
 		camFollow.set(x, y);
 		camFollowPos.setPosition(x, y);
+	}
+
+	// ---- admin panel ----
+	public var adminOpenRequested:Bool = false;
+	public var adminSkipRequested:Bool = false;
+
+	function adminOpen():Void
+	{
+		persistentUpdate = false;
+		persistentDraw = true;
+		paused = true;
+		if (FlxG.sound.music != null)
+		{
+			FlxG.sound.music.pause();
+			vocals.pause();
+		}
+		openSubState(new AdminSongSubState());
+		#if mobile
+		updateTouchControls(); // hide the note lanes so the panel gets the taps
+		#end
+	}
+
+	public function adminSongLength():Float
+	{
+		return FlxG.sound.music != null && FlxG.sound.music.length > 0 ? FlxG.sound.music.length : songLength;
+	}
+
+	/** Jump to a time in the song (ms). Notes before it are removed; events before it all fire. */
+	public function adminSeek(time:Float):Void
+	{
+		if (FlxG.sound.music == null || startingSong)
+			return;
+		var len = adminSongLength();
+		if (time > len - 1500)
+			time = len - 1500;
+		if (time < 0)
+			time = 0;
+		FlxG.sound.music.pause();
+		vocals.pause();
+		FlxG.sound.music.time = time;
+		vocals.time = time;
+		Conductor.songPosition = time;
+		adminClearNotes(time + 300);
+	}
+
+	function adminClearNotes(before:Float):Void
+	{
+		var gone:Array<Note> = [];
+		notes.forEachAlive(function(daNote:Note)
+		{
+			if (daNote.strumTime < before)
+				gone.push(daNote);
+		});
+		for (daNote in gone)
+		{
+			daNote.kill();
+			notes.remove(daNote, true);
+			daNote.destroy();
+		}
+		while (unspawnNotes.length > 0 && unspawnNotes[0].strumTime < before)
+			unspawnNotes.shift().destroy();
+	}
+
+	/** SKIP SONG: ends the song as if it was finished. */
+	function adminSkip():Void
+	{
+		adminClearNotes(Math.POSITIVE_INFINITY);
+		if (FlxG.sound.music != null)
+			FlxG.sound.music.onComplete = null;
+		finishSong();
 	}
 
 	function finishSong():Void

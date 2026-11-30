@@ -1,4 +1,6 @@
 package;
+import WebFS.FileSystem; // sys.FileSystem, or the asset-based stand-in (Android / web)
+import WebFS.File;
 
 import flixel.FlxG;
 import flixel.FlxSprite;
@@ -8,8 +10,6 @@ import flixel.tweens.FlxTween;
 import flixel.util.FlxSort;
 import Section.SwagSection;
 #if MODS_ALLOWED
-import sys.io.File;
-import sys.FileSystem;
 #end
 import openfl.utils.Assets;
 import haxe.Json;

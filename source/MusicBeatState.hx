@@ -26,6 +26,25 @@ class MusicBeatState extends FlxUIState
 	inline function get_controls():Controls
 		return PlayerSettings.player1.controls;
 
+
+	#if mobile
+	/** On-screen arrows + A/B (touches press real keys, see android/TouchKeys). */
+	var touchPad:android.flixel.FlxVirtualPad;
+	var touchPadChecked:Bool = false;
+
+	function autoTouchPad()
+	{
+		if (touchPadChecked)
+			return;
+		touchPadChecked = true;
+		var name = Type.getClassName(Type.getClass(this));
+		if (Std.isOfType(this, PlayState) || name.indexOf('editors.') == 0)
+			return; // songs use the hitbox; editors need a real keyboard
+		touchPad = android.MobilePad.create(this, android.flixel.FlxVirtualPad.FlxDPadMode.LEFT_FULL,
+			android.flixel.FlxVirtualPad.FlxActionMode.A_B);
+	}
+	#end
+
 	override function create() {
 		var skip:Bool = FlxTransitionableState.skipNextTransOut;
 		super.create();
@@ -53,6 +72,9 @@ class MusicBeatState extends FlxUIState
 
 	override function update(elapsed:Float)
 	{
+		#if mobile
+		autoTouchPad();
+		#end
 		//everyStep();
 		var oldStep:Int = curStep;
 

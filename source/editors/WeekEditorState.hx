@@ -1,4 +1,6 @@
 package editors;
+import WebFS.FileSystem; // sys.FileSystem, or the asset-based stand-in (Android / web)
+import WebFS.File;
 
 #if desktop
 import Discord.DiscordClient;
@@ -28,8 +30,6 @@ import flash.net.FileFilter;
 import lime.system.Clipboard;
 import haxe.Json;
 #if sys
-import sys.io.File;
-import sys.FileSystem;
 #end
 import WeekData;
 

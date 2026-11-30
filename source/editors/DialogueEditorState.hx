@@ -1,4 +1,6 @@
 package editors;
+import WebFS.FileSystem; // sys.FileSystem, or the asset-based stand-in (Android / web)
+import WebFS.File;
 
 #if desktop
 import Discord.DiscordClient;
@@ -28,7 +30,6 @@ import haxe.Json;
 import DialogueBoxPsych;
 import lime.system.Clipboard;
 #if sys
-import sys.io.File;
 #end
 
 using StringTools;

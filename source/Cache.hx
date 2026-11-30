@@ -1,3 +1,5 @@
+import WebFS.FileSystem; // sys.FileSystem, or the asset-based stand-in (Android / web)
+import WebFS.File;
 #if sys
 package;
 import flixel.FlxG;
@@ -22,8 +24,6 @@ import flixel.tweens.FlxEase;
 import flixel.util.FlxColor;
 import flixel.tweens.FlxTween;
 #if cpp
-import sys.FileSystem;
-import sys.io.File;
 #end
 
 using StringTools;
@@ -99,7 +99,7 @@ class Cache extends MusicBeatState
 		for (i in images)
 		{
 			var replaced = i.replace(".png","");
-			var data:BitmapData = BitmapData.fromFile("assets/shared/images/characters/" + i);
+			var data:BitmapData = WebFS.WebFiles.loadBitmap("assets/shared/images/characters/" + i);
 			var graph = FlxGraphic.fromBitmapData(data);
 			graph.persist = true;
 			graph.destroyOnNoUse = false;

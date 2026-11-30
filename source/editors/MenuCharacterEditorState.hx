@@ -1,4 +1,6 @@
 package editors;
+import WebFS.FileSystem; // sys.FileSystem, or the asset-based stand-in (Android / web)
+import WebFS.File;
 
 #if desktop
 import Discord.DiscordClient;
@@ -27,7 +29,6 @@ import openfl.events.IOErrorEvent;
 import flash.net.FileFilter;
 import haxe.Json;
 #if sys
-import sys.io.File;
 #end
 
 using StringTools;
