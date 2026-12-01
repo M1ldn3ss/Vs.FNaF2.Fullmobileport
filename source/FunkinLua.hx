@@ -1662,8 +1662,9 @@ class FunkinLua {
 	}
 
 	//Better optimized than using some getProperty shit or idk
-	function getFlxEaseByString(?ease:String = '') {
-		switch(ease.toLowerCase().trim()) {
+	function getFlxEaseByString(?ease:Dynamic = '') {
+		if(!Std.isOfType(ease, String)) ease = ''; // easeSafe: some scripts pass true
+		switch((ease:String).toLowerCase().trim()) {
 			case 'backin': return FlxEase.backIn;
 			case 'backinout': return FlxEase.backInOut;
 			case 'backout': return FlxEase.backOut;
