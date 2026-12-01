@@ -1693,6 +1693,7 @@ class PlayState extends MusicBeatState
 
 		// Song duration in a float, useful for the time left feature
 		songLength = FlxG.sound.music.length;
+		if (songLength <= 0) songLength = adminSongLength(); // web: streamed songs do not know their length yet, use the chart
 		FlxTween.tween(timeBar, {alpha: 1}, 0.5, {ease: FlxEase.circOut});
 		FlxTween.tween(timeTxt, {alpha: 1}, 0.5, {ease: FlxEase.circOut});
 		
@@ -3120,7 +3121,16 @@ class PlayState extends MusicBeatState
 
 	public function adminSongLength():Float
 	{
-		return FlxG.sound.music != null && FlxG.sound.music.length > 0 ? FlxG.sound.music.length : songLength;
+		if (FlxG.sound.music != null && FlxG.sound.music.length > 0)
+			return FlxG.sound.music.length;
+		if (songLength > 0)
+			return songLength;
+		// streamed songs in browsers do not know their length yet: use the last note
+		var last:Float = 0;
+		for (n in unspawnNotes)
+			if (n.strumTime > last) last = n.strumTime;
+		notes.forEachAlive(function(n:Note) if (n.strumTime > last) last = n.strumTime);
+		return last > 0 ? last + 3000 : Conductor.songPosition + 60000;
 	}
 
 	/** Jump to a time in the song (ms). Notes before it are removed; events before it all fire. */

@@ -55,7 +55,13 @@ class Paths
 		for (key in customImagesLoaded.keys()) {
 			var graphic:FlxGraphic = FlxG.bitmap.get(key);
 			if(graphic != null) {
+				#if html5
+				// browsers: the picture is owned by the asset cache and reused by the next screen;
+				// destroying it here left the next song's characters invisible (WebMods frees old ones)
+				graphic.releaseBitmap();
+				#else
 				graphic.bitmap.dispose();
+				#end
 				graphic.destroy();
 				FlxG.bitmap.removeByKey(key);
 			}

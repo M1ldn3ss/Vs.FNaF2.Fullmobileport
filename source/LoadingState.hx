@@ -68,6 +68,8 @@ class LoadingState extends MusicBeatState
 				#if html5
 				// browsers: the song streams; download the pictures this song uses (WebMods)
 				if (PlayState.SONG != null)
+					WebMods.evictExcept(WebMods.songImages());
+				if (PlayState.SONG != null)
 					for (id in WebMods.songImages())
 						if (!WebMods.isLoaded(id))
 						{

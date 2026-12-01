@@ -65,6 +65,26 @@ class WebMods
 		});
 	}
 
+	/** Frees the song pictures that the next song does not use (phones run out of memory otherwise). */
+	public static function evictExcept(keep:Array<String>):Void
+	{
+		var cache = cast(Assets.cache, openfl.utils.AssetCache);
+		var drop:Array<String> = [];
+		@:privateAccess
+		for (id in cache.bitmapData.keys())
+			if (id.startsWith(LIB + ':') && keep.indexOf(id) == -1)
+				drop.push(id);
+		for (id in drop)
+		{
+			var bmp = Assets.cache.getBitmapData(id);
+			Assets.cache.removeBitmapData(id);
+			if (bmp != null)
+				bmp.dispose();
+		}
+		if (drop.length > 0)
+			trace('WebMods: freed ' + drop.length + ' pictures from the last song');
+	}
+
 	public static function isLoaded(id:String):Bool
 		return Assets.cache.hasBitmapData(id);
 

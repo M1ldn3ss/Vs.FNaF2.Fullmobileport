@@ -215,8 +215,10 @@ class FunkinLua {
 				}
 
 				for (i in 1...killMe.length-1) {
+					if(coverMeInPiss == null) break; // nullsafe
 					coverMeInPiss = Reflect.getProperty(coverMeInPiss, killMe[i]);
 				}
+				if(coverMeInPiss == null) return null; // the object is not there (crashed on Android)
 				return Reflect.getProperty(coverMeInPiss, killMe[killMe.length-1]);
 			}
 			return Reflect.getProperty(getInstance(), variable);
@@ -234,8 +236,10 @@ class FunkinLua {
 				}
 
 				for (i in 1...killMe.length-1) {
+					if(coverMeInPiss == null) break; // nullsafe
 					coverMeInPiss = Reflect.getProperty(coverMeInPiss, killMe[i]);
 				}
+				if(coverMeInPiss == null) return; // the object is not there (crashed on Android)
 				return Reflect.setProperty(coverMeInPiss, killMe[killMe.length-1], value);
 			}
 			return Reflect.setProperty(getInstance(), variable, value);
@@ -288,8 +292,10 @@ class FunkinLua {
 			if(killMe.length > 1) {
 				var coverMeInPiss:Dynamic = Reflect.getProperty(Type.resolveClass(classVar), killMe[0]);
 				for (i in 1...killMe.length-1) {
+					if(coverMeInPiss == null) break; // nullsafe
 					coverMeInPiss = Reflect.getProperty(coverMeInPiss, killMe[i]);
 				}
+				if(coverMeInPiss == null) return null; // the object is not there (crashed on Android)
 				return Reflect.getProperty(coverMeInPiss, killMe[killMe.length-1]);
 			}
 			return Reflect.getProperty(Type.resolveClass(classVar), variable);
@@ -299,8 +305,10 @@ class FunkinLua {
 			if(killMe.length > 1) {
 				var coverMeInPiss:Dynamic = Reflect.getProperty(Type.resolveClass(classVar), killMe[0]);
 				for (i in 1...killMe.length-1) {
+					if(coverMeInPiss == null) break; // nullsafe
 					coverMeInPiss = Reflect.getProperty(coverMeInPiss, killMe[i]);
 				}
+				if(coverMeInPiss == null) return; // the object is not there (crashed on Android)
 				return Reflect.setProperty(coverMeInPiss, killMe[killMe.length-1], value);
 			}
 			return Reflect.setProperty(Type.resolveClass(classVar), variable, value);
@@ -1512,8 +1520,10 @@ class FunkinLua {
 				if(killMe.length > 1) {
 					var coverMeInPiss:Dynamic = Reflect.getProperty(PlayState.instance.modchartSprites.get(tag), killMe[0]);
 					for (i in 1...killMe.length-1) {
+						if(coverMeInPiss == null) break; // nullsafe
 						coverMeInPiss = Reflect.getProperty(coverMeInPiss, killMe[i]);
 					}
+					if(coverMeInPiss == null) return null; // the object is not there (crashed on Android)
 					return Reflect.getProperty(coverMeInPiss, killMe[killMe.length-1]);
 				}
 				return Reflect.getProperty(PlayState.instance.modchartSprites.get(tag), variable);
@@ -1527,8 +1537,10 @@ class FunkinLua {
 				if(killMe.length > 1) {
 					var coverMeInPiss:Dynamic = Reflect.getProperty(PlayState.instance.modchartSprites.get(tag), killMe[0]);
 					for (i in 1...killMe.length-1) {
+						if(coverMeInPiss == null) break; // nullsafe
 						coverMeInPiss = Reflect.getProperty(coverMeInPiss, killMe[i]);
 					}
+					if(coverMeInPiss == null) return; // the object is not there (crashed on Android)
 					return Reflect.setProperty(coverMeInPiss, killMe[killMe.length-1], value);
 				}
 				return Reflect.setProperty(PlayState.instance.modchartSprites.get(tag), variable, value);
@@ -1557,24 +1569,30 @@ class FunkinLua {
 	}
 
 	function getGroupStuff(leArray:Dynamic, variable:String) {
+		if(leArray == null) return null; // nullsafe: the object is not there
 		var killMe:Array<String> = variable.split('.');
 		if(killMe.length > 1) {
 			var coverMeInPiss:Dynamic = Reflect.getProperty(leArray, killMe[0]);
 			for (i in 1...killMe.length-1) {
+				if(coverMeInPiss == null) break; // nullsafe
 				coverMeInPiss = Reflect.getProperty(coverMeInPiss, killMe[i]);
 			}
+			if(coverMeInPiss == null) return null; // the object is not there (crashed on Android)
 			return Reflect.getProperty(coverMeInPiss, killMe[killMe.length-1]);
 		}
 		return Reflect.getProperty(leArray, variable);
 	}
 
 	function setGroupStuff(leArray:Dynamic, variable:String, value:Dynamic) {
+		if(leArray == null) return ; // nullsafe: the object is not there
 		var killMe:Array<String> = variable.split('.');
 		if(killMe.length > 1) {
 			var coverMeInPiss:Dynamic = Reflect.getProperty(leArray, killMe[0]);
 			for (i in 1...killMe.length-1) {
+				if(coverMeInPiss == null) break; // nullsafe
 				coverMeInPiss = Reflect.getProperty(coverMeInPiss, killMe[i]);
 			}
+			if(coverMeInPiss == null) return; // the object is not there (crashed on Android)
 			Reflect.setProperty(coverMeInPiss, killMe[killMe.length-1], value);
 			return;
 		}

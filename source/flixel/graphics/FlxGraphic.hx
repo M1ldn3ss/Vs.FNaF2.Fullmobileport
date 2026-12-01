@@ -631,6 +631,15 @@ class FlxGraphic implements IFlxDestroyable
 		return FlxAtlasFrames.findFrame(this, null);
 	}
 
+	/**
+	 * Browser version: lets go of the picture without destroying it, because the asset cache
+	 * still owns it (it is shared with the next screen / song). See Paths.destroyLoadedImages.
+	 */
+	public function releaseBitmap():Void
+	{
+		@:bypassAccessor bitmap = null;
+	}
+
 	function set_bitmap(value:BitmapData):BitmapData
 	{
 		if (value != null)
