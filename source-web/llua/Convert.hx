@@ -6,6 +6,7 @@ class Convert
 	public static function toLua(L:State, v:Dynamic):Bool
 	{
 		var api:Dynamic = Lua.api;
+		api.lua_checkstack(L, 4); // room for this value (and a table being filled)
 		if (v == null)
 			api.lua_pushnil(L);
 		else if (Std.isOfType(v, Bool))

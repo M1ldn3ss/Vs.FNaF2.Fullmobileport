@@ -57,8 +57,12 @@ class Lua
 
 	public static function type(L:State, idx:Int):Int
 	{
-		if (idx == 0)
-			idx = -1; // Psych passes pcall's status (0) here: it means the returned value on top
+		// Psych only asks type() about pcall's result: it passes the status (0, or an error code like 2),
+		// which means "the value on top" (the return value or the error message). Reading the top
+		// lets Psych pop the error message; otherwise one message per missing callback piled up
+		// every frame until Fengari's stack overflowed (LuaJIT grows its stack silently).
+		if (idx >= 0)
+			idx = -1;
 		if (!valid(L, idx))
 			return LUA_TNIL;
 		return api.lua_type(L, idx);
