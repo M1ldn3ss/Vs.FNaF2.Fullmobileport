@@ -58,11 +58,9 @@ jobs:
                       with Image.open(path) as im:
                           w, h = im.size
                           is_sheet = os.path.exists(path[:-4] + '.xml') or os.path.exists(path[:-4] + '.txt')
-                          # stronger than the other ports: GitHub Pages sites must stay under 1 GB
-                          if max(w, h) > 8192: factor = 4
-                          elif max(w, h) > 4096: factor = 3
-                          elif max(w, h) > 2048: factor = 2
-                          else: continue
+                          # browsers: fit 2048 px (phone browsers crash on big pictures; the APK keeps more detail)
+                          if max(w, h) <= 2048: continue
+                          factor = -(-max(w, h) // 2048)  # smallest whole factor that fits 2048 px
                           size = ((w + factor - 1) // factor, (h + factor - 1) // factor)
                           small = im.convert('RGBA').convert('RGBa').resize(size, Image.BOX).convert('RGBA')
                           r, g, b, a = small.split()
