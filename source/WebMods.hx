@@ -96,11 +96,42 @@ class WebMods
 			done();
 			return;
 		}
-		Assets.loadBitmapData(id, true).onComplete(function(_) done()).onError(function(e)
+		Assets.loadBitmapData(id, true).onComplete(function(bmp)
+		{
+			toGpuOnly(bmp);
+			done();
+		}).onError(function(e)
 		{
 			trace('WebMods: could not load $id: $e');
 			done();
 		});
+	}
+
+	/**
+	 * Keeps only the graphics-card copy of a picture (like Psych Engine 0.6's GPU caching):
+	 * a browser otherwise holds every song picture twice, which made phones run out of memory
+	 * and drop characters / stages.
+	 */
+	static function toGpuOnly(bmp:openfl.display.BitmapData):Void
+	{
+		if (bmp == null || FlxG.stage == null || FlxG.stage.context3D == null)
+			return;
+		try
+		{
+			bmp.lock();
+			@:privateAccess
+			if (bmp.__texture == null)
+			{
+				bmp.image.premultiplied = true;
+				bmp.getTexture(FlxG.stage.context3D);
+			}
+			bmp.getSurface();
+			bmp.disposeImage();
+		}
+		catch (e:Dynamic)
+		{
+			trace('WebMods: kept the normal copy ($e)');
+		}
 	}
 
 	static var QUOTED = ~/["']([^"'\r\n]{1,160})["']/g;
