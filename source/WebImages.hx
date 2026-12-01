@@ -50,7 +50,12 @@ class WebImages
 		var png = path.indexOf(".png");
 		if (png != -1)
 			path = path.substr(0, png + 4);
-		return halfSize.exists(path) ? halfSize.get(path) : 1;
+		if (halfSize.exists(path))
+			return halfSize.get(path);
+		// Psych 0.5.1 keeps mod pictures under their short name ("characters/foxy")
+		if (png == -1 && halfSize.exists('mods/images/' + path + '.png'))
+			return halfSize.get('mods/images/' + path + '.png');
+		return 1;
 		#else
 		return 1;
 		#end
