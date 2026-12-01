@@ -1740,7 +1740,9 @@ class PlayState extends MusicBeatState
 
 		var songName:String = Paths.formatToSongPath(SONG.song);
 		var file:String = Paths.json(songName + '/events');
-		#if sys
+		#if html5 // web: mod songs keep events.json in mods/
+		if (FileSystem.exists(Paths.modsJson(songName + '/events')) || OpenFlAssets.exists(file)) {
+		#elseif sys
 		if (FileSystem.exists(Paths.modsJson(songName + '/events')) || FileSystem.exists(file)) {
 		#else
 		if (OpenFlAssets.exists(file)) {
